@@ -1,0 +1,194 @@
+-- =========================================
+-- HOSPITAL MANAGEMENT SYSTEM DATABASE
+-- Good SQL Project for GitHub
+-- =========================================
+
+CREATE DATABASE HospitalDB;
+
+USE HospitalDB;
+
+-- =========================================
+-- PATIENTS TABLE
+-- =========================================
+
+CREATE TABLE Patients (
+    patient_id INT PRIMARY KEY AUTO_INCREMENT,
+    patient_name VARCHAR(100),
+    age INT,
+    gender VARCHAR(10),
+    city VARCHAR(50),
+    disease VARCHAR(100)
+);
+
+-- =========================================
+-- DOCTORS TABLE
+-- =========================================
+
+CREATE TABLE Doctors (
+    doctor_id INT PRIMARY KEY AUTO_INCREMENT,
+    doctor_name VARCHAR(100),
+    specialization VARCHAR(100),
+    experience INT
+);
+
+-- =========================================
+-- APPOINTMENTS TABLE
+-- =========================================
+
+CREATE TABLE Appointments (
+    appointment_id INT PRIMARY KEY AUTO_INCREMENT,
+    patient_id INT,
+    doctor_id INT,
+    appointment_date DATE,
+    fees DECIMAL(10,2),
+
+    FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),
+    FOREIGN KEY (doctor_id) REFERENCES Doctors(doctor_id)
+);
+
+-- =========================================
+-- INSERT PATIENT DATA
+-- =========================================
+
+INSERT INTO Patients 
+(patient_name, age, gender, city, disease)
+VALUES
+('Ravi Kumar', 22, 'Male', 'Chennai', 'Fever'),
+('Sneha Reddy', 20, 'Female', 'Hyderabad', 'Diabetes'),
+('Arjun Rao', 35, 'Male', 'Bangalore', 'Heart Problem'),
+('Meera Sharma', 28, 'Female', 'Mumbai', 'Asthma'),
+('Kiran Patel', 40, 'Male', 'Delhi', 'Cancer');
+
+-- =========================================
+-- INSERT DOCTOR DATA
+-- =========================================
+
+INSERT INTO Doctors
+(doctor_name, specialization, experience)
+VALUES
+('Dr. Suresh', 'General Physician', 10),
+('Dr. Priya', 'Cardiologist', 8),
+('Dr. Ahmed', 'Diabetologist', 12),
+('Dr. Kavya', 'Pulmonologist', 7);
+
+-- =========================================
+-- INSERT APPOINTMENT DATA
+-- =========================================
+
+INSERT INTO Appointments
+(patient_id, doctor_id, appointment_date, fees)
+VALUES
+(1, 1, '2026-05-01', 500),
+(2, 3, '2026-05-03', 800),
+(3, 2, '2026-05-05', 1500),
+(4, 4, '2026-05-06', 700),
+(5, 2, '2026-05-07', 2000);
+
+-- =========================================
+-- BASIC SELECT
+-- =========================================
+
+SELECT * FROM Patients;
+
+SELECT * FROM Doctors;
+
+SELECT * FROM Appointments;
+
+-- =========================================
+-- WHERE CLAUSE
+-- =========================================
+
+SELECT * FROM Patients
+WHERE age > 25;
+
+-- =========================================
+-- ORDER BY
+-- =========================================
+
+SELECT * FROM Doctors
+ORDER BY experience DESC;
+
+-- =========================================
+-- GROUP BY
+-- =========================================
+
+SELECT disease, COUNT(*) AS total_patients
+FROM Patients
+GROUP BY disease;
+
+-- =========================================
+-- INNER JOIN
+-- =========================================
+
+SELECT 
+    p.patient_name,
+    d.doctor_name,
+    d.specialization,
+    a.appointment_date,
+    a.fees
+FROM Appointments a
+INNER JOIN Patients p
+ON a.patient_id = p.patient_id
+INNER JOIN Doctors d
+ON a.doctor_id = d.doctor_id;
+
+-- =========================================
+-- AGGREGATE FUNCTIONS
+-- =========================================
+
+SELECT AVG(fees) AS average_fees
+FROM Appointments;
+
+SELECT MAX(fees) AS highest_fees
+FROM Appointments;
+
+SELECT MIN(fees) AS lowest_fees
+FROM Appointments;
+
+-- =========================================
+-- SUBQUERY
+-- =========================================
+
+SELECT patient_name
+FROM Patients
+WHERE patient_id IN (
+    SELECT patient_id
+    FROM Appointments
+    WHERE fees > 1000
+);
+
+-- =========================================
+-- VIEW
+-- =========================================
+
+CREATE VIEW Patient_Doctor_View AS
+SELECT 
+    p.patient_name,
+    d.doctor_name,
+    d.specialization
+FROM Patients p
+JOIN Appointments a
+ON p.patient_id = a.patient_id
+JOIN Doctors d
+ON d.doctor_id = a.doctor_id;
+
+SELECT * FROM Patient_Doctor_View;
+
+-- =========================================
+-- STORED PROCEDURE
+-- =========================================
+
+DELIMITER //
+
+CREATE PROCEDURE GetAllPatients()
+BEGIN
+    SELECT * FROM Patients;
+END //
+
+DELIMITER ;
+
+CALL GetAllPatients();
+
+-- =========================================
+-- END OF PROJECT
+-- =========================================
